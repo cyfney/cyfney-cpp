@@ -70,9 +70,7 @@ inline MillisSource& millis_source() noexcept {
   return s_millis_source;
 }
 
-inline void set_millis_source(MillisSource source) noexcept {
-  millis_source() = source;
-}
+inline void set_millis_source(MillisSource source) noexcept { millis_source() = source; }
 
 using LogSink = void (*)(const char* message, size_t length);
 
@@ -81,9 +79,7 @@ inline LogSink& log_sink() noexcept {
   return s_log_sink;
 }
 
-inline void set_log_sink(LogSink sink) noexcept {
-  log_sink() = sink;
-}
+inline void set_log_sink(LogSink sink) noexcept { log_sink() = sink; }
 
 inline size_t& format_buffer_size() noexcept {
 #if defined(ARDUINO_ARCH_AVR)
@@ -94,9 +90,7 @@ inline size_t& format_buffer_size() noexcept {
   return s_format_buffer_size;
 }
 
-inline void set_format_buffer_size(size_t size) noexcept {
-  format_buffer_size() = size;
-}
+inline void set_format_buffer_size(size_t size) noexcept { format_buffer_size() = size; }
 
 inline void FormatTimestamp(char* buffer) noexcept {
   constexpr int kShiftBits = 28;
@@ -141,8 +135,8 @@ inline void FormatTimestamp(char* buffer) noexcept {
   write_two(6, seconds);
   buffer[8] = '.';
 
-  const uint32_t ms_tens = (milliseconds * 205) >> 11;      // ms / 10
-  const uint32_t ms_hundreds = (ms_tens * 205) >> 11;       // ms / 100
+  const uint32_t ms_tens = (milliseconds * 205) >> 11;  // ms / 10
+  const uint32_t ms_hundreds = (ms_tens * 205) >> 11;   // ms / 100
   buffer[9] = static_cast<char>('0' + ms_hundreds);
   buffer[10] = static_cast<char>('0' + ms_tens - 10 * ms_hundreds);
   buffer[11] = static_cast<char>('0' + milliseconds - 10 * ms_tens);
