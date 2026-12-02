@@ -4,11 +4,9 @@
 #define CYF_FIFO_H_
 
 #if defined(__AVR__)
-#include <assert.h>
 #include <stddef.h>
 #include <string.h>
 #else
-#include <cassert>
 #include <cstddef>
 #include <cstring>
 #include <type_traits>
@@ -26,13 +24,10 @@ class FifoCore {
 #endif
 
  public:
-  constexpr explicit FifoCore(T* buffer, size_t buffer_size) noexcept : buffer_(buffer), max_size_(buffer_size - 1) {
-#if defined(__cplusplus) && __cplusplus >= 202002L
-    assert(buffer != nullptr);
-    assert(buffer_size >= 2);
-    assert((buffer_size & (buffer_size - 1)) == 0);  // buffer_size must be a power of two
-#endif
-  }
+  // Preconditions (caller's responsibility, no runtime checks): buffer is
+  // non-null, buffer_size >= 2 and a power of two. Fifo<T, N> enforces the
+  // size rules at compile time.
+  constexpr explicit FifoCore(T* buffer, size_t buffer_size) noexcept : buffer_(buffer), max_size_(buffer_size - 1) {}
 
   // ------------------------------------------------------------------
   // Core API — signatures match cyf::lockfree::spsc::Fifo
