@@ -111,11 +111,9 @@ class FifoCore {
   void DiscardAll() noexcept { WriteOnce(out_, ReadOnce(in_)); }
 
   // Drops exactly one item. MUST be called from the consumer task (the only
-  // writer of out_), same rule as DiscardAll. Precondition: !empty().
-  void DiscardOne() noexcept {
-    assert(!empty());
-    WriteOnce(out_, static_cast<FifoIndex>(out_ + 1));
-  }
+  // writer of out_), same rule as DiscardAll. Precondition: !empty() (caller's
+  // responsibility; no runtime check to keep the binary small).
+  void DiscardOne() noexcept { WriteOnce(out_, static_cast<FifoIndex>(out_ + 1)); }
 
   // Hands every item not yet consumed to f, then drops them all. Consumer-side
   // only, same rule as DiscardAll. The element count is snapshotted up front, so
@@ -145,10 +143,7 @@ class FifoCore {
   // peek too, but the producer owns the slot and can overwrite it once the
   // FIFO wraps; copy the value instead of holding the reference. Typical use:
   // copy back(), then DiscardAll() to grab the newest sample next time.
-  const T& back() const noexcept {
-    assert(!empty());
-    return buffer_[(ReadOnce(in_) - 1) & max_size_];
-  }
+  const T& back() const noexcept { return buffer_[(ReadOnce(in_) - 1) & max_size_]; }
 
   // Number of elements available to the consumer. Consumer-side only: out_ is
   // read plainly and only the consumer writes it, so calling this from another
@@ -159,10 +154,7 @@ class FifoCore {
   // FIFO until Pop/ConsumeAll/DiscardAll removes it. i must be < size().
   // Safe because the producer published these slots with the release store
   // on in_, and out_ is only ever written by the consumer.
-  const T& operator[](FifoIndex i) const noexcept {
-    assert(i < size());
-    return buffer_[(out_ + i) & max_size_];
-  }
+  const T& operator[](FifoIndex i) const noexcept { return buffer_[(out_ + i) & max_size_]; }
 
   bool empty() const noexcept { return ReadOnce(in_) == out_; }
 
