@@ -3,7 +3,6 @@
 #ifndef CYF_FIXED_BUFFER_H_
 #define CYF_FIXED_BUFFER_H_
 
-#include <assert.h>
 #include <stddef.h>
 
 namespace cyf {
@@ -44,15 +43,10 @@ class FixedBuffer {
   T& operator[](size_t pos) noexcept { return data_[pos]; }
   const T& operator[](size_t pos) const noexcept { return data_[pos]; }
 
-  T& at(size_t pos) noexcept {
-    assert(pos < size_);
-    return data_[pos];
-  }
+  // at() 的前置条件：pos < size_，由调用方保证，不做运行时检查。
+  T& at(size_t pos) noexcept { return data_[pos]; }
 
-  const T& at(size_t pos) const noexcept {
-    assert(pos < size_);
-    return data_[pos];
-  }
+  const T& at(size_t pos) const noexcept { return data_[pos]; }
 
   /** 设置有效长度，超过容量时返回 false 且不改变状态。 */
   bool Resize(size_t size) noexcept {

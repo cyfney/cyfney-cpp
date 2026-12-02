@@ -3,7 +3,6 @@
 #ifndef CYF_BYTE_BUFFER_H_
 #define CYF_BYTE_BUFFER_H_
 
-#include <assert.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -11,9 +10,9 @@
 namespace cyf {
 class ByteBuffer {
  public:
-  explicit ByteBuffer(size_t size) noexcept : buffer_(reinterpret_cast<uint8_t*>(malloc(size))), size_(size) {
-    assert(buffer_ != nullptr);
-  }
+  // Precondition: malloc succeeds (no runtime check; check buffer() for null
+  // when allocation failure must be handled).
+  explicit ByteBuffer(size_t size) noexcept : buffer_(reinterpret_cast<uint8_t*>(malloc(size))), size_(size) {}
 
   ~ByteBuffer() noexcept {
     if (buffer_ != nullptr) {
@@ -39,9 +38,9 @@ class ByteBuffer {
     return *this;
   }
 
+  // Precondition: realloc succeeds (caller's responsibility, no runtime check).
   void Resize(size_t size) {
     buffer_ = reinterpret_cast<uint8_t*>(realloc(buffer_, size));
-    assert(buffer_ != nullptr);
     size_ = size;
   }
 

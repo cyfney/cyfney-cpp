@@ -3,7 +3,6 @@
 #ifndef CYF_HYSTERESIS_QUANTIZER_H_
 #define CYF_HYSTERESIS_QUANTIZER_H_
 
-#include <assert.h>
 #include <stdint.h>
 
 namespace cyf {
@@ -11,12 +10,10 @@ namespace cyf {
 template <typename T>
 class HysteresisQuantizer {
  public:
+  // Preconditions (caller's responsibility, no runtime checks):
+  // max_value > min_value, levels > 0, divisor > 0.
   HysteresisQuantizer(T min_value, T max_value, uint32_t levels, T divisor) noexcept
       : min_value_(min_value), max_value_(max_value), levels_(levels) {
-    assert(max_value > min_value);
-    assert(levels > 0);
-    assert(divisor > 0);
-
     T step_size = (max_value - min_value) / static_cast<T>(levels);
     hysteresis_ = step_size / divisor;
 

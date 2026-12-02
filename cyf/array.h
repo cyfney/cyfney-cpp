@@ -3,7 +3,6 @@
 #ifndef CYF_ARRAY_H_
 #define CYF_ARRAY_H_
 
-#include <assert.h>
 #include <stddef.h>
 
 namespace cyf {
@@ -29,15 +28,10 @@ struct Array {
   T& operator[](size_t pos) noexcept { return data[pos]; }
   const T& operator[](size_t pos) const noexcept { return data[pos]; }
 
-  T& at(size_t pos) noexcept {
-    assert(pos < N);
-    return data[pos];
-  }
+  // Precondition for at(): pos < N (caller's responsibility, no runtime check).
+  T& at(size_t pos) noexcept { return data[pos]; }
 
-  const T& at(size_t pos) const noexcept {
-    assert(pos < N);
-    return data[pos];
-  }
+  const T& at(size_t pos) const noexcept { return data[pos]; }
 
   T& front() noexcept { return data[0]; }
   const T& front() const noexcept { return data[0]; }

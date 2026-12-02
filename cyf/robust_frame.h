@@ -3,7 +3,6 @@
 #ifndef CYF_ROBUST_FRAME_H_
 #define CYF_ROBUST_FRAME_H_
 
-#include <assert.h>
 #include <stddef.h>
 #include <stdint.h>
 
