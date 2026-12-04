@@ -161,7 +161,12 @@ inline void Log(const char* fmt, ...) noexcept {
 
   if (length >= sizeof(buffer)) {
     length = sizeof(buffer);
-    buffer[format_buffer_size() - 1] = '\n';
+    if (length >= kTimestampSize + 4) {
+      buffer[length - 4] = '.';
+      buffer[length - 3] = '.';
+      buffer[length - 2] = '.';
+    }
+    buffer[length - 1] = '\n';
   }
 
   if (log_sink()) {
