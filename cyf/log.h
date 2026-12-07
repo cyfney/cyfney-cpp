@@ -7,8 +7,8 @@
 //
 // Output routing (first match wins):
 //   1. user sink installed via set_log_sink()
-//   2. platform default: AVR Arduino -> Serial, otherwise write() to
-//      STDOUT_FILENO (the platform's _write() retarget)
+//   2. platform default: AVR Arduino -> Serial, ESP32 -> stdout via fwrite(),
+//      otherwise write() to STDOUT_FILENO (the platform's _write() retarget)
 //
 // Time source: set_millis_source() on bare metal, millis() on Arduino,
 // pdTICKS_TO_MS(xTaskGetTickCount()) on ESP32. Timestamps cover up to
@@ -46,7 +46,7 @@
 #endif
 
 #if !defined(ARDUINO_ARCH_AVR)
-#include <unistd.h>  // write() for the default sink (bare metal and ESP32)
+#include <unistd.h>  // write() for the default sink (bare metal and host)
 #endif
 
 #if defined(ARDUINO_ARCH_ESP32)
@@ -174,10 +174,13 @@ inline void Log(const char* fmt, ...) noexcept {
   } else {
 #if defined(ARDUINO_ARCH_AVR)
     Serial.write(buffer, length);
+#elif defined(ARDUINO_ARCH_ESP32)
+    // The ESP32 core routes stdout to UART0 through its VFS layer.
+    fwrite(buffer, 1, length, stdout);
 #else
     // write() goes straight to the _write() retarget, bypassing the newlib
     // FILE layer (fwrite pulls in extra code, stack usage and a malloc'ed
-    // stdout buffer). On ESP32 this reaches UART0 via the core's VFS layer.
+    // stdout buffer). On bare metal / host this reaches the low-level output.
     write(STDOUT_FILENO, buffer, length);
 #endif
   }
