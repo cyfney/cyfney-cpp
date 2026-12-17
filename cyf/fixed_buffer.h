@@ -6,6 +6,10 @@
 #include <stddef.h>
 
 namespace cyf {
+
+/** @brief Tag selecting FixedBuffer's zero-initializing constexpr constructor. */
+struct ZeroInitTag {};
+
 /**
  * 固定容量缓冲容器。
  *
@@ -25,6 +29,9 @@ class FixedBuffer {
   using const_iterator = const T*;
 
   FixedBuffer() noexcept : size_(0) {}
+
+  /** @brief Constructs an empty buffer with zero-initialized storage. */
+  constexpr FixedBuffer(ZeroInitTag) noexcept : data_{}, size_(0) {}
 
   static constexpr size_t capacity() noexcept { return Capacity; }
 
